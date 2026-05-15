@@ -1,0 +1,49 @@
+services:
+  server:
+    build: ./server
+    image: htwocloud/htwo-server:latest
+    container_name: express-server
+    ports:
+      - "4000:3000"
+    networks:
+      - fullstack-net
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=${VITE_API_URL:-}
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-}
+    image: htwocloud/htwo-client:latest
+    container_name: react-client
+    ports:
+      - "5174:3000"
+    networks:
+      - fullstack-net
+    depends_on:
+      - server
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./admin_panel
+      args:
+        - VITE_API_URL=${VITE_API_URL:-}
+    image: htwocloud/htwo-admin:latest
+    container_name: admin-panel
+    ports:
+      - "5175:80"
+    networks:
+      - fullstack-net
+    depends_on:
+      - server
+    restart: unless-stopped
+
+networks:
+  fullstack-net:
+    driver: bridge
